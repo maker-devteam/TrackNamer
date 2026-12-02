@@ -1,4 +1,4 @@
-name: Build TrackNamer 6 Editions with Icon & Version
+name: Build TrackNamer 6 Editions with Full Metadata
 
 on:
   push:
@@ -21,21 +21,25 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Generate Windows Resources (Icon & Version Info)
+      - name: Generate Icon and Version Info (.syso)
         run: |
-          # 1. リソース生成ツール (go-winres) のインストール
-          go install github.com/tc-hib/go-winres@latest
-          
-          # 2. winres.json と icon.png をもとに、Windows用の .syso リソースを自動生成
-          # Gitタグのバージョン（例: v1.0.0）を自動でバージョン情報に反映させます
-          go-winres make --product-version=git-tag
+          # 1. 開発者名・バージョン・アイコンを丸ごと安全に埋め込む定番ツール (goversioninfo) をインストール
+          go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
 
-      - name: Build 6 Binaries with Embedded Resources
+          # 2. versioninfo.json と icon.ico を読み込んで Windows用リソースファイルを自動生成
+          if [ -f "versioninfo.json" ]; then
+            goversioninfo -input=versioninfo.json -o resource_windows.syso
+            echo "Version info and icon successfully compiled into resource!"
+          else
+            echo "versioninfo.json not found, skipping metadata embedding."
+          fi
+
+      - name: Build 6 Binaries
         run: |
           mkdir -p dist
 
-          # 以前生成した rsrc_windows_*.syso は go build 時に自動でリンクされます！
-          
+          # resource_windows.syso が存在するため、go build 時に自動ですべての .exe にアイコンと会社名・バージョンが適用されます！
+
           # 1. 通常 64bit ポータブル版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-Standard-x64-Portable.exe main_std.go
 
@@ -45,16 +49,16 @@ jobs:
           # 3. LTS ポータブル版 (XP〜11)
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-LTS-Portable.exe main_lts.go
 
-          # 4. 通常 64bit ダウンロード/インストーラー版
+          # 4. 通常 64bit インストーラー版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-Standard-x64-Installer.exe main_std.go
 
-          # 5. 通常 ARM64 ダウンロード/インストーラー版
+          # 5. 通常 ARM64 インストーラー版
           GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-Standard-ARM64-Installer.exe main_std.go
 
-          # 6. LTS ダウンロード/インストーラー版 (XP〜11対応)
+          # 6. LTS インストーラー版 (XP〜11対応)
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-LTS-Installer.exe main_lts.go
 
-          echo "All 6 editions successfully built with custom icon and version info!"
+          echo "Successfully built all 6 editions with metadata!"
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
