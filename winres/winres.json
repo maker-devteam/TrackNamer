@@ -6,19 +6,21 @@
   },
   "RT_VERSION": {
     "#1": {
-      "0409": {
+      "0000": {
         "fixed": {
           "file_version": "1.0.0.0",
           "product_version": "1.0.0.0"
         },
         "info": {
-          "CompanyName": "maker-devteam",
-          "FileDescription": "TrackNamer Music Tag & Artwork Editor",
-          "FileVersion": "1.0.0.0",
-          "InternalName": "TrackNamer",
-          "LegalCopyright": "Copyright (C) 2026 maker-devteam",
-          "ProductName": "TrackNamer",
-          "ProductVersion": "1.0.0.0"
+          "0409": {
+            "CompanyName": "maker-devteam",
+            "FileDescription": "TrackNamer Music Tag & Artwork Editor",
+            "FileVersion": "1.0.0.0",
+            "InternalName": "TrackNamer",
+            "LegalCopyright": "Copyright (C) 2026 maker-devteam",
+            "ProductName": "TrackNamer",
+            "ProductVersion": "1.0.0.0"
+          }
         }
       }
     }
