@@ -1,4 +1,4 @@
-name: Build TrackNamer Suite
+name: Build TrackNamer 6 Editions
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Build 6 Windows Editions
+    name: Build All 6 Windows Editions
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,29 +21,29 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Build All 6 Binaries (CGO_ENABLED=0 for zero errors)
+      - name: Build 6 Binaries (CGO_ENABLED=0 for absolute stability)
         run: |
           mkdir -p dist
 
-          # 1. LTS ポータブル版
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-LTS-Portable.exe main_lts.go
-
-          # 2. LTS セットアップ版
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-LTS-Setup.exe main_lts.go
-
-          # 3. 通常 64bit ポータブル版
+          # 1. 通常 64bit ポータブル版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-Standard-x64-Portable.exe main_std.go
 
-          # 4. 通常 ARM64 ポータブル版
+          # 2. 通常 ARM64 ポータブル版
           GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-Standard-ARM64-Portable.exe main_std.go
 
-          # 5. 通常 64bit インストーラー版 (右クリック連携フラグ付与)
+          # 3. LTS ポータブル版 (XP〜11)
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-LTS-Portable.exe main_lts.go
+
+          # 4. 通常 64bit ダウンロード/インストーラー版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-Standard-x64-Installer.exe main_std.go
 
-          # 6. 通常 ARM64 インストーラー版
+          # 5. 通常 ARM64 ダウンロード/インストーラー版
           GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-Standard-ARM64-Installer.exe main_std.go
 
-          echo "Successfully built all 6 targets!"
+          # 6. LTS ダウンロード/インストーラー版 (XP〜11対応)
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-LTS-Installer.exe main_lts.go
+
+          echo "All 6 editions successfully built!"
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
