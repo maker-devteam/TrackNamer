@@ -1,4 +1,4 @@
-name: Build TrackNamer 6 Editions with Full Metadata
+name: Build TrackNamer 6 Editions with Full Metadata & Icon
 
 on:
   push:
@@ -21,24 +21,20 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Generate Icon and Version Info (.syso)
+      - name: Generate Windows Resources (Icon & Version Info)
         run: |
-          # 1. 開発者名・バージョン・アイコンを丸ごと安全に埋め込む定番ツール (goversioninfo) をインストール
-          go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+          # 1. 業界標準の go-winres をインストール
+          go install github.com/tc-hib/go-winres@latest
 
-          # 2. versioninfo.json と icon.ico を読み込んで Windows用リソースファイルを自動生成
-          if [ -f "versioninfo.json" ]; then
-            goversioninfo -input=versioninfo.json -o resource_windows.syso
-            echo "Version info and icon successfully compiled into resource!"
-          else
-            echo "versioninfo.json not found, skipping metadata embedding."
-          fi
+          # 2. Gitのタグバージョンを自動でバージョン情報に反映して .syso を生成
+          go-winres make --product-version=git-tag --file-version=git-tag
 
-      - name: Build 6 Binaries
+      - name: Build 6 Binaries with Embedded Resources
         run: |
           mkdir -p dist
 
-          # resource_windows.syso が存在するため、go build 時に自動ですべての .exe にアイコンと会社名・バージョンが適用されます！
+          # 生成された rsrc_windows_*.syso が go build 時に自動リンクされ、
+          # アイコン、開発者名、製品名、バージョンがすべての .exe に焼き付けられます！
 
           # 1. 通常 64bit ポータブル版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-Standard-x64-Portable.exe main_std.go
@@ -58,7 +54,7 @@ jobs:
           # 6. LTS インストーラー版 (XP〜11対応)
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-LTS-Installer.exe main_lts.go
 
-          echo "Successfully built all 6 editions with metadata!"
+          echo "Successfully built all 6 editions with high-standard metadata and icons!"
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
