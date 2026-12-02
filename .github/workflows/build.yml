@@ -1,4 +1,4 @@
-name: Build TrackNamer 6 Editions
+name: Build TrackNamer 6 Editions with Icon & Version
 
 on:
   push:
@@ -21,10 +21,21 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Build 6 Binaries (CGO_ENABLED=0 for absolute stability)
+      - name: Generate Windows Resources (Icon & Version Info)
+        run: |
+          # 1. リソース生成ツール (go-winres) のインストール
+          go install github.com/tc-hib/go-winres@latest
+          
+          # 2. winres.json と icon.png をもとに、Windows用の .syso リソースを自動生成
+          # Gitタグのバージョン（例: v1.0.0）を自動でバージョン情報に反映させます
+          go-winres make --product-version=git-tag
+
+      - name: Build 6 Binaries with Embedded Resources
         run: |
           mkdir -p dist
 
+          # 以前生成した rsrc_windows_*.syso は go build 時に自動でリンクされます！
+          
           # 1. 通常 64bit ポータブル版
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/TrackNamer-Standard-x64-Portable.exe main_std.go
 
@@ -43,7 +54,7 @@ jobs:
           # 6. LTS ダウンロード/インストーラー版 (XP〜11対応)
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -X main.IsInstaller=true" -o dist/TrackNamer-LTS-Installer.exe main_lts.go
 
-          echo "All 6 editions successfully built!"
+          echo "All 6 editions successfully built with custom icon and version info!"
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
